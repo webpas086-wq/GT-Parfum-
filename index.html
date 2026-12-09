@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GT PARFUM CAÑETE | Perfumería Exclusiva</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  <div id="storeView">
+    <div class="top-bar">✨ Fragancias 100% Originales • Cañete, Perú</div>
+    <header class="main-header">
+      <div class="container header-inner">
+        <a href="#" class="brand"><div class="brand-badge">GT</div><div class="brand-text"><h1>GT PARFUM CAÑETE</h1><small>EL AROMA DE TU MEJOR VERSIÓN</small></div></a>
+        <div class="search-box"><input type="text" id="searchInput" placeholder="Buscar perfume o marca..." /></div>
+        <div class="header-actions">
+          <button id="toggleAdminBtn" class="icon-btn">⚙️ Admin</button>
+          <button id="openCartBtn" class="cart-btn">🛒 <span id="cartCount" class="badge">0</span></button>
+        </div>
+      </div>
+      <div class="container nav-scroll" id="categoryMenu"></div>
+    </header>
+    <section class="hero-banner"><h2>GT PARFUM CAÑETE</h2><p>Perfumes árabes, de diseñador y sets exclusivos con pedidos directos por WhatsApp.</p></section>
+    <main class="container">
+      <div class="toolbar"><select id="brandFilter"><option value="all">Todas las marcas</option></select><span id="resultsCount" style="font-size:0.82rem;color:#9ca3af;">Cargando...</span></div>
+      <div id="productsGrid" class="products-grid"></div>
+    </main>
+  </div>
+
+  <div id="adminView" class="hidden container" style="padding-top:20px;padding-bottom:60px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <h2 style="font-family:'Cinzel',serif;color:var(--gold);">Panel Administrador</h2>
+      <button id="backToStoreBtn" class="btn-outline-sm">← Ver Tienda</button>
+    </div>
+    <div id="loginBox" style="max-width:380px;margin:40px auto;background:var(--bg-card);padding:20px;border-radius:12px;border:1px solid var(--border);">
+      <h3 style="margin-bottom:12px;">Iniciar Sesión</h3>
+      <form id="loginForm">
+        <div class="form-group"><label>Correo</label><input type="email" id="adminEmail" value="webpas086@gmail.com" required /></div>
+        <div class="form-group"><label>Contraseña</label><input type="password" id="adminPassword" required /></div>
+        <button type="submit" class="btn-gold" style="width:100%;">Entrar</button>
+        <p id="loginError" style="color:var(--danger);font-size:0.82rem;margin-top:8px;"></p>
+      </form>
+    </div>
+    <div id="dashboardBox" class="hidden">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input type="text" id="adminSearch" placeholder="Buscar perfume..." style="flex:1;background:var(--bg-card);border:1px solid var(--border);color:#fff;padding:9px;border-radius:8px;" />
+        <button id="newProductBtn" class="btn-gold">+ Nuevo</button>
+        <button id="logoutBtn" class="btn-danger-sm">Salir</button>
+      </div>
+      <div id="adminProductList"></div>
+    </div>
+  </div>
+
+  <aside id="cartDrawer" class="cart-drawer hidden">
+    <div class="cart-header"><h3>Tu Pedido</h3><button id="closeCartBtn" class="icon-btn">✕</button></div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span>Total:</span><strong id="cartTotal" style="color:var(--gold-light);">S/ 0.00</strong></div>
+      <input type="text" id="customerName" placeholder="Tu nombre (opcional)" />
+      <input type="text" id="customerNote" placeholder="Dirección o referencia en Cañete" />
+      <button id="whatsappCheckoutBtn" class="btn-whatsapp">📲 Pedir por WhatsApp</button>
+    </div>
+  </aside>
+
+  <div id="editProductModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><h3 id="formModalTitle">Editar Perfume</h3><button type="button" id="closeEditModal" class="icon-btn">✕</button></div>
+      <form id="productForm">
+        <input type="hidden" id="prodId" /><input type="hidden" id="prodCurrentImage" />
+        <div class="form-group"><label>Foto del perfume (desde galería)</label><input type="file" id="prodImageFile" accept="image/*" /></div>
+        <div class="form-group"><label>Nombre *</label><input type="text" id="prodName" required /></div>
+        <div class="form-group"><label>Marca *</label><input type="text" id="prodBrand" required /></div>
+        <div class="form-group"><label>Categoría</label><select id="prodCategory"></select></div>
+        <div class="form-group"><label>Descripción</label><textarea id="prodDescription" rows="2"></textarea></div>
+        <div class="form-group"><label><input type="checkbox" id="prodSoldOut" style="width:auto;" /> Marcar como AGOTADO / Ocultar</label></div>
+        <div style="background:var(--bg-elevated);padding:10px;border-radius:8px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong style="font-size:0.85rem;">Presentaciones (ml | S/ | Stock)</strong><button type="button" id="addVariantBtn" class="btn-outline-sm">+ Agregar ml</button></div>
+          <div id="variantsContainer"></div>
+        </div>
+        <button type="submit" id="saveProductBtn" class="btn-gold" style="width:100%;">Guardar Cambios</button>
+      </form>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
