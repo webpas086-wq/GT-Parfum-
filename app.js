@@ -1,5 +1,5 @@
-const PROJECT_REF = 'evscwnuvrktsltxvprsp';
-const SUPABASE_URL = 'https://' + PROJECT_REF + '.supabase.co';
+const PROJECT_ID = 'evscwnuvrktsltxvprsp';
+const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_LCed-lXfEFB93_k92a_Zgw_LliUv_Sk';
 const WHATSAPP_NUMBER = '51940686509';
 
