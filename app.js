@@ -1,105 +1,164 @@
-const PROJECT_ID = 'evscwnuvrktsltxvprsp';
-const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_LCed-lXfEFB93_k92a_Zgw_LliUv_Sk';
-const WHATSAPP_NUMBER = '51940686509';
+const PHONE = "51940686509";
+const WA = "https://wa.me/" + PHONE;
+const WAPATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let allProducts = [], allCategories = [], selectedCategory = 'all', selectedBrand = 'all', searchQuery = '';
-let cart = JSON.parse(localStorage.getItem('gt_cart') || '[]');
-const formatPEN = (val) => val != null ? `S/ ${Number(val).toFixed(2)}` : 'Consultar precio';
+// c: ar = árabe, di = diseñador · s: set · shape: 0 recto, 1 cuadrado redondeado, 2 frasco, 3 esbelto
+const P = [
+  {n:"Hawas Malibú", b:"Rasasi", c:"ar", col:"#f2a65a", cap:"#3aa7b8", sh:1},
+  {n:"Hawas Ice", b:"Rasasi", c:"ar", col:"#79c4e8", cap:"#e8eef2", sh:0},
+  {n:"Hawas Kobra", b:"Rasasi", c:"ar", col:"#8a1c24", cap:"#151515", sh:3},
+  {n:"Yum Yum", c:"ar", col:"#f3a7c0", cap:"#c9a24a", sh:2},
+  {n:"Tag Uomo Rosso", c:"ar", col:"#b3262e", cap:"#1a1a1a", sh:0},
+  {n:"Amber Oud Edition", b:"Al Haramain", size:"120 ml", c:"ar", col:"#c88a2e", cap:"#c9a24a", sh:3},
+  {n:"Amber Aqua Dubai", b:"Al Haramain", size:"100 ml", c:"ar", col:"#3b8f8b", cap:"#c9a24a", sh:1},
+  {n:"Khamrah Qahwa", b:"Lattafa", c:"ar", col:"#6b3a1e", cap:"#c9a24a", sh:0},
+  {n:"Set Khamrah", b:"Lattafa", size:"Set 2 piezas", c:"ar", col:"#8a5224", cap:"#c9a24a", sh:0, set:2},
+  {n:"Khamrah Hawa", b:"Lattafa", c:"ar", col:"#c7773d", cap:"#c9a24a", sh:2},
+  {n:"Khamrah Dukhan", b:"Lattafa", c:"ar", col:"#3a2c28", cap:"#c9a24a", sh:0},
+  {n:"9AM Dive", b:"Afnan", c:"ar", col:"#2a4a8a", cap:"#c9ced6", sh:1},
+  {n:"Amber Oud Edition", b:"Al Haramain", size:"60 ml", c:"ar", col:"#c88a2e", cap:"#c9a24a", sh:3},
+  {n:"Amber Oud Edition", b:"Al Haramain", size:"200 ml", c:"ar", col:"#c88a2e", cap:"#c9a24a", sh:3},
+  {n:"Odyssey Mandarín Sky", b:"Armaf", size:"100 ml", c:"ar", col:"#f0b347", cap:"#202a44", sh:0},
+  {n:"Odyssey Mandarín Sky", b:"Armaf", size:"200 ml", c:"ar", col:"#f0b347", cap:"#202a44", sh:0},
+  {n:"Odyssey Go Mango", b:"Armaf", c:"ar", col:"#f08a3c", cap:"#202a44", sh:1},
+  {n:"Odyssey Limoni", b:"Armaf", c:"ar", col:"#e5d94c", cap:"#202a44", sh:1},
+  {n:"Dark Blue", b:"Hugo Boss", c:"di", col:"#16264a", cap:"#222222", sh:0},
+  {n:"Club de Nuit Urban Man Elixir", b:"Armaf", c:"ar", col:"#1d2a3f", cap:"#bfa25a", sh:3},
+  {n:"Opulent Dubai", c:"ar", col:"#a17a3d", cap:"#c9a24a", sh:2},
+  {n:"Sublime", c:"ar", col:"#b9b2d8", cap:"#d9d9de", sh:1},
+  {n:"The Kingdom", c:"ar", col:"#5a2d6f", cap:"#c9a24a", sh:0},
+  {n:"Malachite", c:"ar", col:"#1f7a55", cap:"#c9a24a", sh:2},
+  {n:"Set Yara Colección", b:"Lattafa", size:"4 piezas · 25 ml", c:"ar", col:"#e9a5c3", cap:"#e8e0d0", sh:1, set:4},
+  {n:"Yara Tous", b:"Lattafa", c:"ar", col:"#d9a0a8", cap:"#e8e0d0", sh:2},
+  {n:"Yara Candy", b:"Lattafa", c:"ar", col:"#ef8fb5", cap:"#e8e0d0", sh:2},
+  {n:"Yara Pink", b:"Lattafa", c:"ar", col:"#f4b6cf", cap:"#e8e0d0", sh:2},
+  {n:"Mayar", b:"Lattafa", c:"ar", col:"#e3b86f", cap:"#c9a24a", sh:1},
+  {n:"Elixir", b:"Jean Paul Gaultier", size:"125 ml", c:"di", col:"#7a2a1f", cap:"#c9a24a", sh:0},
+  {n:"Le Male Le Parfum", b:"Jean Paul Gaultier", size:"125 ml", c:"di", col:"#1f3b73", cap:"#c9ced6", sh:3},
+  {n:"Nitro Red", c:"ar", col:"#c1272d", cap:"#1a1a1a", sh:0},
+  {n:"Eros Flame", b:"Versace", size:"200 ml", c:"di", col:"#b5362a", cap:"#c9a24a", sh:1},
+  {n:"Rave Women", c:"ar", col:"#c486c9", cap:"#e8e0d0", sh:2},
+  {n:"Freeze", c:"ar", col:"#9fd5e6", cap:"#e8eef2", sh:0}
+];
 
-async function loadStore() {
-  const [cRes, pRes] = await Promise.all([
-    db.from('categories').select('*').order('sort_order'),
-    db.from('perfumes').select('*, presentations(*)').eq('active', true).order('sort_order').order('name')
-  ]);
-  allCategories = cRes.data || [];
-  allProducts = pRes.data || [];
-  renderNav(); renderBrands(); renderGrid();
+// Cuerpo del frasco por forma: path, límites verticales del líquido, caja de etiqueta, cuello y tapa
+const SH = [
+  {d:"M22 44h56a6 6 0 0 1 6 6v74a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V50a6 6 0 0 1 6-6z", y0:44, y1:130, lab:[28,76,44,30], neck:[42,34,16,10], cap:[36,10,28,26,3]},
+  {d:"M24 56h52a10 10 0 0 1 10 10v54a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10V66a10 10 0 0 1 10-10z", y0:56, y1:130, lab:[28,80,44,28], neck:[40,44,20,12], cap:[34,14,32,32,6]},
+  {d:"M32 130c-12-1-17-9-17-20V80c0-14 8-24 21-27v-9h28v9c13 3 21 13 21 27v30c0 11-5 19-17 20z", y0:44, y1:130, lab:[30,84,40,26], neck:[38,36,24,8], cap:[38,8,24,30,12]},
+  {d:"M30 38h40a4 4 0 0 1 4 4v84a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V42a4 4 0 0 1 4-4z", y0:38, y1:130, lab:[32,70,36,40], neck:[43,28,14,10], cap:[39,8,22,22,2]}
+];
+
+function mix(hex, t, to){ // t 0..1 hacia 'to' (255 blanco o 0 negro)
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(v + (to - v) * t);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+let uid = 0;
+function bottle(p, tx, ty, sc, withLabel){
+  const s = SH[p.sh], id = "b" + (uid++);
+  const [lx, ly, lw, lh] = s.lab, [nx, ny, nw, nh] = s.neck, [cx, cy, cw, ch, cr] = s.cap;
+  const word = p.n.split(" ")[0].toUpperCase().slice(0, 9);
+  const lq = s.y0 + (s.y1 - s.y0) * 0.16;
+  return `<g transform="translate(${tx} ${ty}) scale(${sc})">
+    <defs>
+      <clipPath id="${id}c"><path d="${s.d}"/></clipPath>
+      <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${mix(p.col,.45,255)}"/><stop offset=".5" stop-color="${p.col}"/><stop offset="1" stop-color="${mix(p.col,.35,0)}"/></linearGradient>
+      <linearGradient id="${id}k" x1="0" x2="1"><stop offset="0" stop-color="${mix(p.cap,.35,255)}"/><stop offset=".5" stop-color="${p.cap}"/><stop offset="1" stop-color="${mix(p.cap,.4,0)}"/></linearGradient>
+    </defs>
+    <ellipse cx="50" cy="133" rx="38" ry="4" fill="#000" opacity=".12"/>
+    <rect x="${nx}" y="${ny}" width="${nw}" height="${nh + 2}" fill="#b9b4a8"/>
+    <path d="${s.d}" fill="#fff" fill-opacity=".7"/>
+    <g clip-path="url(#${id}c)">
+      <rect x="0" y="${lq}" width="100" height="${s.y1 - lq + 2}" fill="url(#${id}l)"/>
+      <rect x="0" y="${lq}" width="100" height="2" fill="#fff" opacity=".45"/>
+      ${withLabel ? `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#faf8f2" opacity=".92"/>
+      <text x="${lx + lw/2}" y="${ly + lh/2 + 2.2}" text-anchor="middle" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-weight="800" font-size="${word.length > 7 ? 5.6 : 7}" fill="#111" letter-spacing=".4">${word}</text>` : ""}
+      <rect x="22" y="40" width="7" height="96" fill="#fff" opacity=".38"/>
+    </g>
+    <path d="${s.d}" fill="none" stroke="#9c978b" stroke-width="1.2"/>
+    <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="${cr}" fill="url(#${id}k)" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>
+  </g>`;
+}
+function art(p){
+  if (p.set === 2) return `<svg viewBox="0 0 160 140" role="img" aria-label="Set de dos perfumes">${bottle(p,-6,6,.9,true)}${bottle(p,64,6,.9,true)}</svg>`;
+  if (p.set === 4) return `<svg viewBox="0 0 160 140" role="img" aria-label="Set de cuatro perfumes">${[0,1,2,3].map(i => bottle({...p, col:["#e9a5c3","#f4b6cf","#d9a0a8","#ef8fb5"][i]}, i*38-2, 30, .52, false)).join("")}</svg>`;
+  return `<svg viewBox="0 0 100 140" role="img" aria-label="${p.n}">${bottle(p,0,0,1,true)}</svg>`;
 }
 
-function renderNav() {
-  document.getElementById('categoryMenu').innerHTML = `<button class="nav-pill ${selectedCategory==='all'?'active':''}" onclick="setCat('all')">Todos</button>` +
-    allCategories.map(c => `<button class="nav-pill ${selectedCategory===c.id?'active':''}" onclick="setCat('${c.id}')">${c.name}</button>`).join('');
-}
-window.setCat = (id) => { selectedCategory = id; renderNav(); renderGrid(); };
+const FILTERS = [["todos","Todos"],["ar","Árabes"],["di","Diseñador"],["set","Sets"]];
+let cur = "todos", term = "";
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const match = (p,f) => f === "todos" || (f === "set" ? !!p.set : p.c === f);
 
-function renderBrands() {
-  const brands = [...new Set(allProducts.map(p => p.brand).filter(Boolean))].sort();
-  document.getElementById('brandFilter').innerHTML = '<option value="all">Todas las marcas</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+const OPTS = [["3","3 ml"],["5","5 ml"],["10","10 ml"],["f","Frasco"]];
+const sel = {};
+const getSel = i => sel[i] || (P[i].set ? "s" : "3");
+function choice(p, k){
+  if (k === "s") return "set completo";
+  if (k === "f") return "frasco" + (p.size ? " " + p.size : "");
+  return "decant de " + k + " ml";
 }
-
-function renderGrid() {
-  const grid = document.getElementById('productsGrid');
-  const filtered = allProducts.filter(p => (selectedCategory === 'all' || p.category_id === selectedCategory) && (selectedBrand === 'all' || p.brand === selectedBrand) && (!searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || (p.brand && p.brand.toLowerCase().includes(searchQuery.toLowerCase()))));
-  document.getElementById('resultsCount').textContent = `${filtered.length} perfumes`;
-  grid.innerHTML = filtered.map(p => {
-    const vars = (p.presentations || []).sort((a,b) => a.ml - b.ml);
-    const def = vars[0] || { id: null, ml: 100, price: null, stock: 0, sold_out: true };
-    const out = vars.length > 0 && vars.every(v => v.sold_out || v.stock <= 0);
-    return `<div class="product-card" id="card-${p.id}" data-vid="${def.id || ''}">${out ? '<span class="sold-out-tag">AGOTADO</span>' : ''}<div class="card-img-wrap">${p.image_url ? `<img src="${p.image_url}" loading="lazy"/>` : '<span style="color:#666;font-size:0.8rem;">📷 Foto pendiente</span>'}</div><div class="card-body"><span class="card-brand">${p.brand || ''}</span><div class="card-title">${p.name}</div><div class="ml-chips">${vars.map((v, i) => `<button class="ml-chip ${i===0?'active':''}" onclick="pickMl(this,'${p.id}','${v.id}')">${v.ml} ml</button>`).join('')}</div><div class="card-price-row"><span class="price-tag" id="pr-${p.id}">${formatPEN(def.price)}</span><span class="stock-label" id="st-${p.id}">${def.sold_out || def.stock<=0 ? 'Agotado' : 'Stock: '+def.stock}</span></div><button class="btn-add-cart" id="bt-${p.id}" ${(def.sold_out||def.stock<=0||!def.price)?'disabled':''} onclick="addCart('${p.id}')">${def.sold_out||def.stock<=0 ? 'Agotado' : (!def.price ? 'Consultar' : 'Agregar')}</button></div></div>`;
-  }).join('');
+function orderUrl(i){
+  const p = P[i];
+  return `${WA}?text=${encodeURIComponent(`Hola GT Parfum, quiero pedir: ${p.b ? p.b + " " : ""}${p.n} (${choice(p, getSel(i))})`)}`;
 }
-
-window.pickMl = (btn, pid, vid) => {
-  const card = document.getElementById('card-' + pid);
-  card.querySelectorAll('.ml-chip').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active'); card.dataset.vid = vid;
-  const p = allProducts.find(x => x.id === pid); const v = p.presentations.find(x => x.id === vid);
-  document.getElementById('pr-' + pid).textContent = formatPEN(v.price);
-  document.getElementById('st-' + pid).textContent = v.sold_out || v.stock <= 0 ? 'Agotado' : 'Stock: ' + v.stock;
-  const bt = document.getElementById('bt-' + pid);
-  bt.disabled = v.sold_out || v.stock <= 0 || !v.price;
-  bt.textContent = v.sold_out || v.stock <= 0 ? 'Agotado' : (!v.price ? 'Consultar' : 'Agregar');
-};
-
-window.addCart = (pid) => {
-  const vid = document.getElementById('card-' + pid).dataset.vid;
-  const p = allProducts.find(x => x.id === pid); const v = p?.presentations.find(x => x.id === vid);
-  if (!v || v.stock <= 0 || !v.price) return;
-  const ex = cart.find(i => i.vid === vid);
-  if (ex) { if (ex.qty < v.stock) ex.qty++; } else cart.push({ vid, name: p.name, ml: v.ml, price: Number(v.price), max: v.stock, qty: 1 });
-  localStorage.setItem('gt_cart', JSON.stringify(cart)); renderCart(); document.getElementById('cartDrawer').classList.remove('hidden');
-};
-
-function renderCart() {
-  document.getElementById('cartCount').textContent = cart.reduce((s,i) => s + i.qty, 0);
-  document.getElementById('cartTotal').textContent = formatPEN(cart.reduce((s,i) => s + i.price * i.qty, 0));
-  document.getElementById('cartItems').innerHTML = cart.length ? cart.map((i, idx) => `<div class="cart-item"><div><strong>${i.name}</strong><br><small style="color:var(--gold);">${i.ml} ml • ${formatPEN(i.price)}</small></div><div><button onclick="chgQty(${idx},-1)" class="icon-btn">-</button> ${i.qty} <button onclick="chgQty(${idx},1)" class="icon-btn">+</button></div></div>`).join('') : '<p style="color:#9ca3af;text-align:center;margin-top:30px;">Carrito vacío</p>';
+function renderChips(){
+  const box = document.getElementById("chips");
+  box.innerHTML = FILTERS.map(([k,l]) =>
+    `<button type="button" data-f="${k}" aria-pressed="${k === cur}">${l}<span>${P.filter(p => match(p,k)).length}</span></button>`).join("");
 }
-window.chgQty = (idx, d) => { cart[idx].qty += d; if (cart[idx].qty <= 0) cart.splice(idx, 1); else if (cart[idx].qty > cart[idx].max) cart[idx].qty = cart[idx].max; localStorage.setItem('gt_cart', JSON.stringify(cart)); renderCart(); };
-
-async function loadAdmin() {
-  const [cRes, pRes] = await Promise.all([db.from('categories').select('*').order('sort_order'), db.from('perfumes').select('*, presentations(*)').order('name')]);
-  allCategories = cRes.data || []; allProducts = pRes.data || []; renderAdminList();
+function renderGrid(){
+  const list = P.filter(p => match(p,cur) && (!term || norm([p.b||"",p.n,p.size||""].join(" ")).includes(term)));
+  document.getElementById("count").textContent = list.length + (list.length === 1 ? " perfume" : " perfumes");
+  document.getElementById("grid").innerHTML = list.length ? list.map(p => { const i = P.indexOf(p); const opts = p.set ? [["s","Set completo"]] : OPTS; return `
+    <article class="card">
+      <div class="vis">${art(p)}<span class="tag${p.set ? " set" : ""}">${p.set ? "Set" : p.c === "di" ? "Diseñador" : "Árabe"}</span></div>
+      <div class="info">
+        <small>${p.b || (p.c === "di" ? "Diseñador" : "Fragancia árabe")}</small>
+        <h3>${p.n}</h3>
+        <p class="size">${p.size || "Elige tu presentación"}</p>
+        <div class="opts${p.set ? " one" : ""}" role="group" aria-label="Presentación de ${p.n}">
+          ${opts.map(([k,l]) => `<button type="button" class="opt" data-i="${i}" data-k="${k}" aria-pressed="${k === getSel(i)}">${l}${k === "f" && p.size ? `<small>${p.size}</small>` : ""}</button>`).join("")}
+        </div>
+        <a class="order" href="${orderUrl(i)}" target="_blank" rel="noopener" aria-label="Pedir ${p.n} por WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WAPATH}"/></svg>Pedir
+        </a>
+      </div>
+    </article>`; }).join("") : `<p class="empty">No encontramos ese perfume. Escríbenos por WhatsApp y lo buscamos por ti.</p>`;
 }
-function renderAdminList(q = '') {
-  document.getElementById('adminProductList').innerHTML = allProducts.filter(p => p.name.toLowerCase().includes(q.toLowerCase())).map(p => `<div class="admin-item-card"><div><strong>${p.name}</strong> ${!p.active ? '<span style="color:red;font-size:0.75rem;">[AGOTADO]</span>' : ''}<br><small style="color:var(--gold);">${p.brand || ''}</small><br><small style="color:#9ca3af;">${(p.presentations||[]).map(v => `${v.ml}ml: S/${v.price||0} (Stock:${v.stock})`).join(' | ')}</small></div><div style="display:flex;gap:5px;"><button class="btn-outline-sm" onclick="editProd('${p.id}')">Editar</button><button class="btn-danger-sm" onclick="delProd('${p.id}')">✕</button></div></div>`).join('');
+document.getElementById("grid").addEventListener("click", e => {
+  const b = e.target.closest("button.opt"); if (!b) return;
+  const i = +b.dataset.i; sel[i] = b.dataset.k;
+  const card = b.closest(".card");
+  card.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  card.querySelector(".order").href = orderUrl(i);
+});
+const drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim"),
+      menuBtn = document.getElementById("menuBtn"), menuClose = document.getElementById("menuClose");
+function setMenu(open, focus = true){
+  drawer.classList.toggle("open", open); scrim.classList.toggle("open", open);
+  drawer.inert = !open; menuBtn.setAttribute("aria-expanded", String(open));
+  if (focus) (open ? menuClose : menuBtn).focus();
 }
-window.editProd = (id = null) => {
-  document.getElementById('productForm').reset();
-  document.getElementById('prodCategory').innerHTML = '<option value="">Sin categoría</option>' + allCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-  const vc = document.getElementById('variantsContainer'); vc.innerHTML = '';
-  if (id) {
-    const p = allProducts.find(x => x.id === id);
-    document.getElementById('prodId').value = p.id; document.getElementById('prodName').value = p.name; document.getElementById('prodBrand').value = p.brand || ''; document.getElementById('prodCategory').value = p.category_id || ''; document.getElementById('prodDescription').value = p.description || ''; document.getElementById('prodSoldOut').checked = !p.active; document.getElementById('prodCurrentImage').value = p.image_url || '';
-    (p.presentations || []).forEach(v => addVarRow(v.ml, v.price || '', v.stock));
-  } else { document.getElementById('prodId').value = ''; document.getElementById('prodCurrentImage').value = ''; addVarRow(100, '', 0); }
-  document.getElementById('editProductModal').classList.remove('hidden');
-};
-function addVarRow(ml = 100, price = '', stock = 0) {
-  const div = document.createElement('div'); div.className = 'variant-row';
-  div.innerHTML = `<input type="number" class="v-ml" value="${ml}" placeholder="ml" required/><input type="number" step="0.01" class="v-pr" value="${price}" placeholder="Precio S/"/><input type="number" class="v-st" value="${stock}" placeholder="Stock" required/><button type="button" class="btn-danger-sm" onclick="this.parentElement.remove()">✕</button>`;
-  document.getElementById('variantsContainer').appendChild(div);
-}
-window.delProd = async (id) => { if (!confirm('¿Eliminar perfume?')) return; await db.from('perfumes').delete().eq('id', id); loadAdmin(); };
-document.getElementById('productForm').addEventListener('submit', async (e) => {
-  e.preventDefault(); const btn = document.getElementById('saveProductBtn'); btn.disabled = true; btn.textContent = 'Guardando...';
-  try {
-    let imgUrl = document.getElementById('prodCurrentImage').value; const file = document.getElementById('prodImageFile').files[0];
-    if (file) { const fname = `${Date.now()}.${file.name.split('.').pop()}`; const { error: upErr } = await db.storage.from('perfumes').upload(fname, file); if (upErr) throw upErr; imgUrl = db.storage.from('perfumes').getPublicUrl(fname).data.publicUrl; }
-    const isOut = document.getElementById('prodSoldOut').checked;
-    const payload = { name: document.getElementById('prodName').value.trim(), brand: document.getElementById('prodBrand').value.trim(), category_id: document.getElementById('prodCategory').value || null, description: document.getElementById('prodDescription').value.trim(), active: !isOut, image_url: imgUrl };
-    let pid = document.getElementById('prodId').value;
-    if (pid) await db.from('perfumes').update(payload).eq('id', pid); else { const { data } = await db.from('perfumes').insert(payload).select().single(); pid = data.id; }
-    await db.from('presentations').delete().eq('perfume_id', pid);
+menuBtn.addEventListener("click", () => setMenu(true));
+menuClose.addEventListener("click", () => setMenu(false));
+scrim.addEventListener("click", () => setMenu(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) setMenu(false); });
+drawer.addEventListener("click", e => {
+  const a = e.target.closest("a"), g = e.target.closest("button[data-go]");
+  if (g) { cur = g.dataset.go; renderChips(); renderGrid(); setMenu(false, false); document.getElementById("catalogo").scrollIntoView(); }
+  else if (a) setMenu(false, false);
+});
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  cur = b.dataset.f; renderChips(); renderGrid();
+});
+document.getElementById("q").addEventListener("input", e => { term = norm(e.target.value.trim()); renderGrid(); });
+document.getElementById("copy").addEventListener("click", async e => {
+  const btn = e.currentTarget, out = document.getElementById("phone");
+  try { await navigator.clipboard.writeText("+51940686509"); btn.textContent = "Copiado"; }
+  catch (_) { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selecciona y copia"; }
+  setTimeout(() => btn.textContent = "Copiar número", 2200);
+});
+renderChips(); renderGrid();
